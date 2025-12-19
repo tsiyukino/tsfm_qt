@@ -1,5 +1,23 @@
 <RCC>
     <qresource prefix="/">
+        <file>icons/add.svg</file>
+        <file>icons/check.svg</file>
+        <file>icons/chevron-down.svg</file>
+        <file>icons/chevron-right.svg</file>
+        <file>icons/delete.svg</file>
+        <file>icons/edit.svg</file>
+        <file>icons/folder.svg</file>
+        <file>icons/games.svg</file>
+        <file>icons/home.svg</file>
+        <file>icons/image.svg</file>
+        <file>icons/menu.svg</file>
+        <file>icons/menu-open.svg</file>
+        <file>icons/move.svg</file>
+        <file>icons/search.svg</file>
+        <file>icons/settings.svg</file>
+        <file>icons/tag.svg</file>
+        <file>icons/toggle.svg</file>
+
         <file>styles/white-theme.qss</file>
     </qresource>
 </RCC>

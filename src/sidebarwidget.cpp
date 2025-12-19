@@ -1,176 +1,398 @@
 #include "sidebarwidget.h"
+#include <QGraphicsDropShadowEffect>
+#include <QPainter>
+#include <QPixmap>
+#include <QDebug>
 
 SidebarWidget::SidebarWidget(QWidget *parent)
     : QWidget(parent)
     , m_currentView("home")
-    , m_hasProjectSelected(false)
+    , m_collapsed(false)
+    , m_projectSelected(false)
 {
     setupUI();
 }
 
+QIcon SidebarWidget::colorizeIcon(const QString &iconPath, const QColor &color)
+{
+    QPixmap pixmap(iconPath);
+    if (pixmap.isNull()) {
+        return QIcon();
+    }
+    
+    QPixmap colored(pixmap.size());
+    colored.fill(Qt::transparent);
+    
+    QPainter painter(&colored);
+    painter.setCompositionMode(QPainter::CompositionMode_Source);
+    painter.drawPixmap(0, 0, pixmap);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(colored.rect(), color);
+    painter.end();
+    
+    return QIcon(colored);
+}
+
 void SidebarWidget::setupUI()
 {
-    setMinimumWidth(240);
-    setMaximumWidth(240);
+    setFixedWidth(EXPANDED_WIDTH);
     setStyleSheet(
         "SidebarWidget {"
-        "    background-color: #ffffff;"
-        "    border-right: 1px solid #e0e0e0;"
+        "    background-color: rgba(255, 255, 255, 0.95);"
+        "    border-right: 1px solid rgba(0, 0, 0, 0.1);"
         "}"
     );
+    
+    QGraphicsDropShadowEffect *shadow = new QGraphicsDropShadowEffect(this);
+    shadow->setBlurRadius(10);
+    shadow->setColor(QColor(0, 0, 0, 13));
+    shadow->setOffset(2, 0);
+    setGraphicsEffect(shadow);
     
     m_mainLayout = new QVBoxLayout(this);
     m_mainLayout->setContentsMargins(0, 0, 0, 0);
     m_mainLayout->setSpacing(0);
     
-    // Header with logo
-    QWidget *headerWidget = new QWidget(this);
-    headerWidget->setMinimumHeight(60);
-    headerWidget->setStyleSheet("border-bottom: 1px solid #e0e0e0;");
-    QHBoxLayout *headerLayout = new QHBoxLayout(headerWidget);
-    
-    m_logoLabel = new QLabel("File Manager", headerWidget);
-    m_logoLabel->setStyleSheet(
-        "font-size: 18px;"
-        "font-weight: bold;"
-        "color: #333333;"
-        "padding: 16px;"
+    // Header
+    m_headerWidget = new QWidget(this);
+    m_headerWidget->setStyleSheet(
+        "background-color: rgba(255, 255, 255, 0.6);"
+        "border-bottom: 1px solid rgba(0, 0, 0, 0.1);"
     );
-    headerLayout->addWidget(m_logoLabel);
+    m_headerWidget->setFixedHeight(48);
     
-    m_mainLayout->addWidget(headerWidget);
+    QHBoxLayout *headerLayout = new QHBoxLayout(m_headerWidget);
+    headerLayout->setContentsMargins(8, 0, 8, 0);
+    headerLayout->setSpacing(8);
     
-    // Navigation area
-    m_navWidget = new QWidget(this);
-    m_navLayout = new QVBoxLayout(m_navWidget);
-    m_navLayout->setContentsMargins(8, 12, 8, 12);
-    m_navLayout->setSpacing(4);
-    
-    createNavButton("Home", "home", m_navLayout, false);
-    createNavButton("Projects", "projects", m_navLayout, false);
-    
-    // Divider
-    QFrame *divider = new QFrame(m_navWidget);
-    divider->setFrameShape(QFrame::HLine);
-    divider->setStyleSheet("background-color: #e0e0e0; margin: 8px 16px;");
-    divider->setMaximumHeight(1);
-    m_navLayout->addWidget(divider);
-    
-    createNavButton("File Manager", "manager", m_navLayout, true);
-    createNavButton("Tags", "tags", m_navLayout, true);
-    
-    m_navLayout->addStretch();
-    
-    m_mainLayout->addWidget(m_navWidget);
-    
-    // Footer with settings
-    m_footerWidget = new QWidget(this);
-    m_footerWidget->setStyleSheet("border-top: 1px solid rgba(0, 0, 0, 0.1);");
-    QVBoxLayout *footerLayout = new QVBoxLayout(m_footerWidget);
-    footerLayout->setContentsMargins(8, 12, 8, 12);
-    
-    createNavButton("Settings", "settings", footerLayout, false);
-    
-    m_mainLayout->addWidget(m_footerWidget);
-}
-
-void SidebarWidget::createNavButton(const QString &text, const QString &viewName, 
-                                   QVBoxLayout *layout, bool requiresProject)
-{
-    QPushButton *btn = new QPushButton(text, this);
-    btn->setProperty("viewName", viewName);
-    btn->setProperty("requiresProject", requiresProject);
-    btn->setCheckable(true);
-    btn->setChecked(viewName == m_currentView);
-    
-    btn->setStyleSheet(
+    // Collapse button on LEFT
+    m_collapseBtn = new QPushButton(m_headerWidget);
+    m_collapseBtn->setFixedSize(36, 36);
+    m_collapseBtn->setIcon(colorizeIcon(":/icons/menu.svg", QColor(102, 126, 234)));
+    m_collapseBtn->setIconSize(QSize(20, 20));
+    m_collapseBtn->setStyleSheet(
         "QPushButton {"
-        "    text-align: left;"
-        "    padding: 12px 16px;"
+        "    background: transparent;"
         "    border: none;"
         "    border-radius: 8px;"
-        "    background-color: transparent;"
-        "    font-size: 14px;"
-        "    color: #333333;"
         "}"
         "QPushButton:hover {"
         "    background-color: rgba(103, 126, 234, 0.1);"
         "}"
-        "QPushButton:checked {"
-        "    background-color: rgba(103, 126, 234, 0.15);"
-        "    color: #667eea;"
-        "    font-weight: 500;"
-        "}"
-        "QPushButton:disabled {"
-        "    color: #cccccc;"
-        "    background-color: transparent;"
-        "}"
     );
+    m_collapseBtn->setCursor(Qt::PointingHandCursor);
+    connect(m_collapseBtn, &QPushButton::clicked, this, &SidebarWidget::toggleCollapse);
+    headerLayout->addWidget(m_collapseBtn);
     
-    layout->addWidget(btn);
+    // Title
+    m_logoLabel = new QLabel("File Manager", m_headerWidget);
+    m_logoLabel->setStyleSheet(
+        "font-weight: 700;"
+        "font-size: 18px;"
+        "color: #667eea;"
+        "background: transparent;"
+        "border: none;"
+    );
+    headerLayout->addWidget(m_logoLabel);
+    headerLayout->addStretch();
     
-    // Store button reference
-    m_navButtons.append(qMakePair(btn, requiresProject));
+    m_mainLayout->addWidget(m_headerWidget);
     
-    // Update enabled state
-    if (requiresProject) {
-        btn->setEnabled(m_hasProjectSelected);
-    }
+    // Navigation container - CRITICAL: Set proper geometry
+    m_navContainer = new QWidget(this);
+    m_navLayout = new QVBoxLayout(m_navContainer);
+    m_navLayout->setContentsMargins(6, 8, 6, 8);
+    m_navLayout->setSpacing(4);
     
-    connect(btn, &QPushButton::clicked, this, &SidebarWidget::onNavButtonClicked);
+    // Create buttons - EACH button gets its own slot
+    createNavButton(":/icons/home.svg", "Home", "home");
+    createNavButton(":/icons/games.svg", "Games", "games");
+    createNavButton(":/icons/folder.svg", "File Manager", "manager");
+    createNavButton(":/icons/tag.svg", "Tags", "tags");
+    
+    m_navLayout->addStretch();
+    m_mainLayout->addWidget(m_navContainer, 1);
+    
+    // Footer
+    m_footerWidget = new QWidget(this);
+    m_footerWidget->setStyleSheet(
+        "background-color: rgba(255, 255, 255, 0.6);"
+        "border-top: 1px solid rgba(0, 0, 0, 0.1);"
+    );
+    m_footerWidget->setFixedHeight(48);
+    
+    QHBoxLayout *footerLayout = new QHBoxLayout(m_footerWidget);
+    footerLayout->setContentsMargins(6, 0, 6, 0);
+    
+    m_settingsBtn = new QPushButton(m_footerWidget);
+    m_settingsBtn->setFixedHeight(40);
+    m_settingsBtn->setIcon(colorizeIcon(":/icons/settings.svg", QColor(102, 126, 234)));
+    m_settingsBtn->setIconSize(QSize(20, 20));
+    m_settingsBtn->setText("Settings");
+    m_settingsBtn->setStyleSheet(getNavButtonStyle(false, false));
+    m_settingsBtn->setCursor(Qt::PointingHandCursor);
+    connect(m_settingsBtn, &QPushButton::clicked, this, &SidebarWidget::onSettingsClicked);
+    footerLayout->addWidget(m_settingsBtn);
+    
+    m_mainLayout->addWidget(m_footerWidget);
+    
+    // Setup animation
+    m_collapseAnimation = new QPropertyAnimation(this, "minimumWidth");
+    m_collapseAnimation->setDuration(300);
+    m_collapseAnimation->setEasingCurve(QEasingCurve::InOutCubic);
+    
+    updateButtonStyles();
 }
 
-void SidebarWidget::onNavButtonClicked()
+void SidebarWidget::createNavButton(const QString &iconPath, const QString &text, const QString &viewName)
 {
-    QPushButton *btn = qobject_cast<QPushButton*>(sender());
-    if (!btn) return;
+    QPushButton *btn = new QPushButton(m_navContainer);
+    btn->setObjectName(viewName);  // For debugging
+    btn->setFixedHeight(44);
+    btn->setIcon(colorizeIcon(iconPath, QColor(102, 126, 234)));
+    btn->setIconSize(QSize(20, 20));
+    btn->setText(text);
+    btn->setStyleSheet(getNavButtonStyle(viewName == m_currentView, false));
+    btn->setCursor(Qt::PointingHandCursor);
     
-    QString viewName = btn->property("viewName").toString();
-    bool requiresProject = btn->property("requiresProject").toBool();
-    
-    // Don't allow navigation to project-required views without a project
-    if (requiresProject && !m_hasProjectSelected) {
-        btn->setChecked(false);
-        return;
+    // Disable manager and tags when no project
+    if (viewName == "manager" || viewName == "tags") {
+        btn->setEnabled(m_projectSelected);
     }
     
-    // Update all buttons
-    for (auto &pair : m_navButtons) {
-        QPushButton *navBtn = pair.first;
-        if (navBtn != btn) {
-            navBtn->setChecked(false);
-        }
+    // CRITICAL FIX: Use direct slot connection, not lambda
+    if (viewName == "home") {
+        connect(btn, &QPushButton::clicked, this, &SidebarWidget::onHomeClicked);
+    } else if (viewName == "games") {
+        connect(btn, &QPushButton::clicked, this, &SidebarWidget::onGamesClicked);
+    } else if (viewName == "manager") {
+        connect(btn, &QPushButton::clicked, this, &SidebarWidget::onManagerClicked);
+    } else if (viewName == "tags") {
+        connect(btn, &QPushButton::clicked, this, &SidebarWidget::onTagsClicked);
     }
     
-    m_currentView = viewName;
-    emit clearSelections();
-    emit viewChanged(viewName);
+    m_navButtons.append(btn);
+    m_buttonViewMap[btn] = viewName;
+    m_navLayout->addWidget(btn);
 }
 
-void SidebarWidget::setProjectSelected(bool selected)
+// Direct slot implementations - NO LAMBDA ISSUES
+void SidebarWidget::onHomeClicked()
 {
-    m_hasProjectSelected = selected;
+    qDebug() << "HOME BUTTON CLICKED";
+    m_currentView = "home";
+    updateButtonStyles();
+    emit viewChanged("home");
+}
+
+void SidebarWidget::onGamesClicked()
+{
+    // Multiple debug statements to trace execution
+    qDebug() << "=== GAMES BUTTON CLICKED ===";
+    qDebug() << "Old view:" << m_currentView;
+    m_currentView = "games";
+    qDebug() << "New view:" << m_currentView;
+    updateButtonStyles();
+    qDebug() << "About to emit viewChanged(games)";
+    emit viewChanged("games");
+    qDebug() << "Signal emitted successfully";
+}
+
+void SidebarWidget::onManagerClicked()
+{
+    qDebug() << "MANAGER BUTTON CLICKED";
+    m_currentView = "manager";
+    updateButtonStyles();
+    emit viewChanged("manager");
+}
+
+void SidebarWidget::onTagsClicked()
+{
+    qDebug() << "TAGS BUTTON CLICKED";
+    m_currentView = "tags";
+    updateButtonStyles();
+    emit viewChanged("tags");
+}
+
+void SidebarWidget::onSettingsClicked()
+{
+    qDebug() << "SETTINGS BUTTON CLICKED";
+    m_currentView = "settings";
+    updateButtonStyles();
+    emit viewChanged("settings");
+}
+
+QString SidebarWidget::getNavButtonStyle(bool isActive, bool isCollapsed) const
+{
+    if (isCollapsed) {
+        return
+            "QPushButton {"
+            "    background: transparent;"
+            "    border: none;"
+            "    border-radius: 8px;"
+            "    padding: 0px;"
+            "    min-width: 44px;"
+            "    max-width: 44px;"
+            "}"
+            "QPushButton:hover:enabled {"
+            "    background-color: rgba(103, 126, 234, 0.1);"
+            "}"
+            "QPushButton:disabled {"
+            "    opacity: 0.4;"
+            "}";
+    }
     
-    // Update all buttons that require a project
-    for (auto &pair : m_navButtons) {
-        QPushButton *btn = pair.first;
-        bool requiresProject = pair.second;
+    if (isActive) {
+        return
+            "QPushButton {"
+            "    background-color: rgba(103, 126, 234, 0.15);"
+            "    color: #667eea;"
+            "    border: none;"
+            "    border-radius: 8px;"
+            "    padding: 8px 12px;"
+            "    text-align: left;"
+            "    font-size: 14px;"
+            "    font-weight: 500;"
+            "}"
+            "QPushButton:hover {"
+            "    background-color: rgba(103, 126, 234, 0.2);"
+            "}"
+            "QPushButton:disabled {"
+            "    opacity: 0.4;"
+            "}";
+    } else {
+        return
+            "QPushButton {"
+            "    background: transparent;"
+            "    color: #666666;"
+            "    border: none;"
+            "    border-radius: 8px;"
+            "    padding: 8px 12px;"
+            "    text-align: left;"
+            "    font-size: 14px;"
+            "}"
+            "QPushButton:hover:enabled {"
+            "    background-color: rgba(103, 126, 234, 0.1);"
+            "    color: #333333;"
+            "}"
+            "QPushButton:disabled {"
+            "    opacity: 0.4;"
+            "}";
+    }
+}
+
+void SidebarWidget::updateButtonStyles()
+{
+    for (QPushButton *btn : m_navButtons) {
+        QString viewName = m_buttonViewMap[btn];
+        btn->setStyleSheet(getNavButtonStyle(viewName == m_currentView, m_collapsed));
         
-        if (requiresProject) {
-            btn->setEnabled(selected);
+        if (viewName == "manager" || viewName == "tags") {
+            btn->setEnabled(m_projectSelected);
         }
+    }
+}
+
+void SidebarWidget::setCurrentView(const QString &viewName)
+{
+    if (m_currentView != viewName) {
+        m_currentView = viewName;
+        updateButtonStyles();
     }
 }
 
 void SidebarWidget::setActiveView(const QString &viewName)
 {
-    m_currentView = viewName;
+    setCurrentView(viewName);
+}
+
+void SidebarWidget::setProjectSelected(bool selected)
+{
+    m_projectSelected = selected;
+    updateButtonStyles();
+}
+
+void SidebarWidget::clearSelections()
+{
+}
+
+void SidebarWidget::toggleCollapse()
+{
+    m_collapsed = !m_collapsed;
+    animateCollapse();
+    emit collapseStateChanged(m_collapsed);
+}
+
+void SidebarWidget::animateCollapse()
+{
+    int targetWidth = m_collapsed ? COLLAPSED_WIDTH : EXPANDED_WIDTH;
     
-    // Update all button states
-    for (auto &pair : m_navButtons) {
-        QPushButton *btn = pair.first;
-        QString btnView = btn->property("viewName").toString();
+    m_collapseAnimation->stop();
+    m_collapseAnimation->setStartValue(width());
+    m_collapseAnimation->setEndValue(targetWidth);
+    m_collapseAnimation->start();
+    
+    for (QPushButton *btn : m_navButtons) {
+        QString viewName = m_buttonViewMap[btn];
         
-        btn->setChecked(btnView == viewName);
+        if (m_collapsed) {
+            btn->setFixedSize(44, 44);
+            btn->setText("");
+            btn->setStyleSheet(getNavButtonStyle(false, true));
+        } else {
+            btn->setFixedHeight(44);
+            btn->setMinimumWidth(0);
+            btn->setMaximumWidth(QWIDGETSIZE_MAX);
+            
+            QString buttonText = viewName == "home" ? "Home" :
+                               viewName == "games" ? "Games" :
+                               viewName == "manager" ? "File Manager" :
+                               viewName == "tags" ? "Tags" : "";
+            btn->setText(buttonText);
+            btn->setStyleSheet(getNavButtonStyle(viewName == m_currentView, false));
+        }
     }
+    
+    if (m_collapsed) {
+        m_settingsBtn->setFixedSize(44, 44);
+        m_settingsBtn->setText("");
+        m_settingsBtn->setStyleSheet(getNavButtonStyle(false, true));
+    } else {
+        m_settingsBtn->setFixedHeight(40);
+        m_settingsBtn->setMinimumWidth(0);
+        m_settingsBtn->setMaximumWidth(QWIDGETSIZE_MAX);
+        m_settingsBtn->setText("Settings");
+        m_settingsBtn->setStyleSheet(getNavButtonStyle(false, false));
+    }
+    
+    if (m_collapsed) {
+        QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(m_logoLabel);
+        m_logoLabel->setGraphicsEffect(effect);
+        
+        QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
+        fade->setDuration(150);
+        fade->setStartValue(1.0);
+        fade->setEndValue(0.0);
+        connect(fade, &QPropertyAnimation::finished, this, [this]() {
+            m_logoLabel->setVisible(false);
+        });
+        fade->start(QAbstractAnimation::DeleteWhenStopped);
+        
+        m_collapseBtn->setIcon(colorizeIcon(":/icons/menu-open.svg", QColor(102, 126, 234)));
+    } else {
+        m_logoLabel->setVisible(true);
+        QGraphicsOpacityEffect *effect = new QGraphicsOpacityEffect(m_logoLabel);
+        m_logoLabel->setGraphicsEffect(effect);
+        
+        QPropertyAnimation *fade = new QPropertyAnimation(effect, "opacity");
+        fade->setDuration(150);
+        fade->setStartValue(0.0);
+        fade->setEndValue(1.0);
+        fade->start(QAbstractAnimation::DeleteWhenStopped);
+        
+        m_collapseBtn->setIcon(colorizeIcon(":/icons/menu.svg", QColor(102, 126, 234)));
+    }
+    
+    setFixedWidth(targetWidth);
+    setMaximumWidth(targetWidth);
 }
