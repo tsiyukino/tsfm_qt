@@ -3,8 +3,8 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <QJsonDocument>
+#include <QJsonArray>
 
-// StrategyConfig implementation
 QJsonObject StrategyConfig::toJson() const {
     QJsonObject obj;
     obj["type"] = static_cast<int>(type);
@@ -23,7 +23,6 @@ StrategyConfig StrategyConfig::fromJson(const QJsonObject &json) {
     return config;
 }
 
-// ProjectType implementation
 QJsonObject ProjectType::toJson() const {
     QJsonObject obj;
     obj["id"] = id;
@@ -48,7 +47,6 @@ ProjectType ProjectType::fromJson(const QJsonObject &json) {
     return type;
 }
 
-// ProjectTypeRegistry implementation
 ProjectTypeRegistry& ProjectTypeRegistry::instance() {
     static ProjectTypeRegistry instance;
     return instance;
@@ -60,7 +58,6 @@ ProjectTypeRegistry::ProjectTypeRegistry() {
 }
 
 void ProjectTypeRegistry::initializeBuiltInTypes() {
-    // File Project Type
     ProjectType fileType;
     fileType.id = "file";
     fileType.name = "File Project";
@@ -72,7 +69,6 @@ void ProjectTypeRegistry::initializeBuiltInTypes() {
     fileType.isBuiltIn = true;
     m_builtInTypes.append(fileType);
     
-    // Mod Project Type
     ProjectType modType;
     modType.id = "mod";
     modType.name = "Mod Project";
@@ -86,7 +82,6 @@ void ProjectTypeRegistry::initializeBuiltInTypes() {
     modType.isBuiltIn = true;
     m_builtInTypes.append(modType);
     
-    // Plugin Project Type
     ProjectType pluginType;
     pluginType.id = "plugin";
     pluginType.name = "Plugin Project";
@@ -108,35 +103,31 @@ QVector<ProjectType> ProjectTypeRegistry::getAllTypes() const {
 }
 
 ProjectType ProjectTypeRegistry::getType(const QString &id) const {
-    // Check built-in types
     for (const ProjectType &type : m_builtInTypes) {
         if (type.id == id) {
             return type;
         }
     }
     
-    // Check custom types
     for (const ProjectType &type : m_customTypes) {
         if (type.id == id) {
             return type;
         }
     }
     
-    // Return file type as default
     return m_builtInTypes[0];
 }
 
 bool ProjectTypeRegistry::addCustomType(const ProjectType &type) {
-    // Check if ID already exists
     for (const ProjectType &existing : m_builtInTypes) {
         if (existing.id == type.id) {
-            return false; // Can't override built-in
+            return false;
         }
     }
     
     for (const ProjectType &existing : m_customTypes) {
         if (existing.id == type.id) {
-            return false; // Already exists
+            return false;
         }
     }
     
@@ -185,7 +176,7 @@ bool ProjectTypeRegistry::loadCustomTypes() {
     QFile file(path);
     
     if (!file.exists()) {
-        return true; // No custom types yet
+        return true;
     }
     
     if (!file.open(QIODevice::ReadOnly)) {
@@ -204,7 +195,7 @@ bool ProjectTypeRegistry::loadCustomTypes() {
     
     for (const QJsonValue &value : array) {
         ProjectType type = ProjectType::fromJson(value.toObject());
-        type.isBuiltIn = false; // Ensure custom types are marked correctly
+        type.isBuiltIn = false;
         m_customTypes.append(type);
     }
     

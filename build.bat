@@ -1,8 +1,8 @@
 @echo off
-REM Build script for TSFM
+REM Build script for TSFM QML
 
 echo ========================================
-echo Building TS File Manager
+echo Building TS File Manager (QML)
 echo ========================================
 
 REM Set Qt paths
@@ -52,8 +52,8 @@ echo ========================================
 echo Build successful!
 echo ========================================
 echo.
-echo Running windeployqt...
-%QT_PATH%/bin/windeployqt.exe --release --no-translations TSFM.exe
+echo Running windeployqt for QML...
+%QT_PATH%/bin/windeployqt.exe --release --no-translations --qmldir ../qml TSFM.exe
 
 echo.
 echo ========================================

@@ -12,7 +12,6 @@ public:
     DatabaseManager();
     ~DatabaseManager();
     
-    // Storage location
     enum StorageLocation {
         AppData,
         LocalFolder
@@ -22,7 +21,6 @@ public:
     StorageLocation getStorageLocation() const { return m_storageLocation; }
     QString getStoragePath() const;
     
-    // Game/Project management
     bool loadGames();
     bool saveGames();
     QVector<Project> getGames() const { return m_games; }
@@ -30,13 +28,14 @@ public:
     bool updateGame(const Project &game);
     bool deleteGame(qint64 gameId);
     
-    // Load specific game database
     bool loadGameDatabase(qint64 gameId);
     Database* getCurrentDatabase() { return m_currentDatabase; }
     qint64 getCurrentGameId() const { return m_currentGameId; }
     
-    // Save current database
     bool saveCurrentDatabase();
+    bool ensureGameDatabaseExists(qint64 gameId);
+    QString copyGamePreviewImage(qint64 gameId, const QString &sourcePath);
+    QString getGameFolder(qint64 gameId) const;
     
 private:
     QString getGamesFilePath() const;

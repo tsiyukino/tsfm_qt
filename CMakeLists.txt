@@ -5,64 +5,78 @@ project(TSFM VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Find Qt
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Core Quick Qml Gui QuickEffects)
 
-# Include directories
+qt_policy(SET QTP0001 NEW)
+qt_policy(SET QTP0004 NEW)
+
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
-# Source files
 set(SOURCES
     src/main.cpp
     src/datastructures.cpp
     src/databasemanager.cpp
     src/projecttype.cpp
-    src/mainwindow.cpp
-    src/sidebarwidget.cpp
-    src/homeview.cpp
-    src/projectsview.cpp
-    src/projectdialog.cpp
-    src/managerview.cpp
+    src/projectmanager.cpp
 )
 
-# Header files
 set(HEADERS
     include/datastructures.h
     include/databasemanager.h
     include/projecttype.h
-    include/mainwindow.h
-    include/sidebarwidget.h
-    include/homeview.h
-    include/projectsview.h
-    include/projectdialog.h
-    include/managerview.h
-    include/views.h
+    include/projectmanager.h
 )
 
-# Resource files
+set(QML_FILES
+    qml/main.qml
+    qml/Sidebar.qml
+    qml/NavButton.qml
+    qml/CustomButton.qml
+    qml/GameCard.qml
+    qml/GameDialog.qml
+    qml/HomeView.qml
+    qml/ProjectsView.qml
+    qml/ManagerView.qml
+    qml/TagsView.qml
+    qml/SettingsView.qml
+    qml/ProjectCard.qml
+    qml/ProjectDialog.qml
+    qml/CategoryTree.qml
+    qml/FileList.qml
+    qml/FileItem.qml
+    qml/FileDetailsPanel.qml
+)
+
 set(RESOURCES
     resources/resources.qrc
 )
 
-# Create executable
-add_executable(TSFM
+qt_add_executable(TSFM
     ${SOURCES}
     ${HEADERS}
     ${RESOURCES}
 )
 
-target_link_libraries(TSFM
-    Qt6::Core
-    Qt6::Widgets
+qt_add_qml_module(TSFM
+    URI TSFM
+    VERSION 1.0
+    QML_FILES ${QML_FILES}
 )
 
-# Windows-specific settings
+target_link_libraries(TSFM PRIVATE
+    Qt6::Core
+    Qt6::Quick
+    Qt6::Qml
+    Qt6::Gui
+    Qt6::QuickEffects
+)
+
 if(WIN32)
-    set_target_properties(TSFM PROPERTIES
-        WIN32_EXECUTABLE TRUE
-    )
+    # Disabled for debugging - re-enable for release
+    # set_target_properties(TSFM PROPERTIES
+    #     WIN32_EXECUTABLE TRUE
+    # )
 endif()

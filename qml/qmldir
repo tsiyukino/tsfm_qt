@@ -1,0 +1,18 @@
+module TSFM
+singleton AppStyle 1.0 AppStyle.qml
+NavButton 1.0 NavButton.qml
+CustomButton 1.0 CustomButton.qml
+GameCard 1.0 GameCard.qml
+GameDialog 1.0 GameDialog.qml
+HomeView 1.0 HomeView.qml
+ProjectsView 1.0 ProjectsView.qml
+ManagerView 1.0 ManagerView.qml
+TagsView 1.0 TagsView.qml
+SettingsView 1.0 SettingsView.qml
+ProjectCard 1.0 ProjectCard.qml
+ProjectDialog 1.0 ProjectDialog.qml
+CategoryTree 1.0 CategoryTree.qml
+FileList 1.0 FileList.qml
+FileItem 1.0 FileItem.qml
+FileDetailsPanel 1.0 FileDetailsPanel.qml
+

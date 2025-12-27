@@ -1,69 +1,143 @@
-*.pyc
-__pycache__/
-.env
-.vscode/
-node_modules/
-dist/
-.DS_Store
-.idea/
-*.log
-coverage
-*.sqlite3
-*.db
-*.egg-info/
+# Qt/CMake Build artifacts
 build/
+build-*/
+cmake-build-*/
+*.autosave
+*.user
+*.user.*
+.qmake.stash
 
-# C++ objects and libs
-*.slo
-*.lo
-*.o
-*.a
-*.la
-*.lai
-*.so
-*.so.*
-*.dll
-*.dylib
+# CMake
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
 
-# Qt-es
-object_script.*.Release
-object_script.*.Debug
-*_plugin_import.cpp
-/.qmake.cache
-/.qmake.stash
+# Qt Creator
 *.pro.user
 *.pro.user.*
 *.qbs.user
 *.qbs.user.*
-*.moc
-moc_*.cpp
-moc_*.h
-qrc_*.cpp
-ui_*.h
-*.qmlc
-*.jsc
-Makefile*
-*build-*
-*.qm
-*.prl
-
-# Qt unit tests
-target_wrapper.*
-
-# QtCreator
-*.autosave
-
-# QtCreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
 
-# QtCreator CMake
-CMakeLists.txt.user*
+# C++ compiled files
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.exe
+*.app
+*.a
+*.lib
+*.exp
+*.ilk
+*.pdb
 
-# QtCreator 4.8< compilation database
-compile_commands.json
+# Qt MOC/UIC/RCC generated files
+moc_*.cpp
+moc_*.h
+ui_*.h
+qrc_*.cpp
+*.qm
 
-# QtCreator local machine specific files for imported projects
-*creator.user*
+# Precompiled headers
+*.gch
+*.pch
 
-*_qmlcache.qrc
+# Qt Resource Compiler cache
+.rcc/
+*.rcc
+
+# QML cache
+*.qmlc
+*.jsc
+
+# Windows specific
+Thumbs.db
+Desktop.ini
+*.stackdump
+
+# Visual Studio
+.vs/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# MinGW
+*.a
+*.exe.manifest
+
+# macOS
+.DS_Store
+*.dmg
+
+# Linux
+*.core
+
+# IDE - VSCode
+.vscode/
+*.code-workspace
+
+# IDE - CLion
+.idea/
+cmake-build-*/
+
+# Temporary files
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+*.bak
+*.log
+
+# Database files (if you want to exclude test data)
+# *.json
+
+# Output/Distribution
+dist/
+release/
+debug/
+Release/
+Debug/
+
+# Documentation build
+docs/_build/
+doxygen/
+
+# Package manager
+vcpkg_installed/
+_deps/
+
+# Conan
+conan.lock
+conanbuildinfo.*
+conaninfo.txt
+graph_info.json
+
+# Testing
+Testing/
+CTestTestfile.cmake
+
+# Coverage
+*.gcov
+*.gcda
+*.gcno
+coverage/
+
+# Sanitizers
+*.dSYM/
+
+# Project-specific build scripts output
+*.bat.log
+build.log

@@ -1,23 +1,31 @@
 <RCC>
     <qresource prefix="/">
-        <file>icons/add.svg</file>
-        <file>icons/check.svg</file>
-        <file>icons/chevron-down.svg</file>
-        <file>icons/chevron-right.svg</file>
-        <file>icons/delete.svg</file>
-        <file>icons/edit.svg</file>
-        <file>icons/folder.svg</file>
-        <file>icons/games.svg</file>
         <file>icons/home.svg</file>
-        <file>icons/image.svg</file>
+        <file>icons/games.svg</file>
+        <file>icons/folder.svg</file>
+        <file>icons/projects.svg</file>
+        <file>icons/manager.svg</file>
+        <file>icons/tags.svg</file>
+        <file>icons/settings.svg</file>
         <file>icons/menu.svg</file>
-        <file>icons/menu-open.svg</file>
+        <file>icons/close.svg</file>
+        <file>icons/add.svg</file>
+        <file>icons/delete.svg</file>
+        <file>icons/disable.svg</file>
+        <file>icons/edit.svg</file>
+        <file>icons/enable.svg</file>
+        <file>icons/export.svg</file>
+        <file>icons/find.svg</file>
+        <file>icons/image_upload.svg</file>
+        <file>icons/import.svg</file>
         <file>icons/move.svg</file>
         <file>icons/search.svg</file>
-        <file>icons/settings.svg</file>
-        <file>icons/tag.svg</file>
-        <file>icons/toggle.svg</file>
-
-        <file>styles/white-theme.qss</file>
+        <file>icons/upload.svg</file>
+        <file>icons/fold.svg</file>
+        <file>icons/unfold.svg</file>
+        <file>icons/collapse.svg</file>
+        <file>icons/expand.svg</file>
+        <file>icons/cards_view.svg</file>
+        <file>icons/list.svg</file>
     </qresource>
 </RCC>
