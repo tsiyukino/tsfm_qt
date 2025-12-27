@@ -6,11 +6,17 @@ import QtQuick.Effects
 Rectangle {
     id: root
     color: "transparent"
-    focus: true  // Root can accept focus
     
     property var selectedModIds: []
     property string searchQuery: ""
     property bool categoryPanelExpanded: false  // Collapsed by default
+    
+    // FOCUS SINK - invisible item that accepts focus to clear TextInput
+    Item {
+        id: focusSink
+        focus: true
+        visible: false
+    }
     
     Component.onCompleted: {
         if (projectManager.currentProjectId > 0) {
@@ -18,14 +24,14 @@ Rectangle {
         }
     }
     
-    // GLOBAL MouseArea - catches ALL clicks and clears focus from TextInput
+    // GLOBAL MouseArea - catches ALL clicks and moves focus to sink
     MouseArea {
         anchors.fill: parent
         z: -1000  // Far behind everything
-        propagateComposedEvents: true  // CRITICAL: let all clicks pass through
-        onClicked: (mouse) => {
-            root.forceActiveFocus()  // Clear focus from any TextInput
-            mouse.accepted = false  // Let click continue to children
+        propagateComposedEvents: true
+        onPressed: (mouse) => {
+            focusSink.forceActiveFocus()  // Move focus to invisible sink
+            mouse.accepted = false
         }
     }
     
@@ -64,8 +70,12 @@ Rectangle {
                             z: -1
                             propagateComposedEvents: true
                             onClicked: (mouse) => {
+
+                                focus = true
+
                                 parent.forceActiveFocus()
                                 mouse.accepted = false
+
                             }
                         }
                         
@@ -118,7 +128,13 @@ Rectangle {
                                 text: "Add"
                                 iconSource: "qrc:/icons/add.svg"
                                 Layout.fillWidth: true
-                                onClicked: addCategoryDialog.open()
+                                onClicked: {
+
+                                    focus = true
+
+                                    addCategoryDialog.open()
+
+                                }
                             }
                             
                             CustomButton {
@@ -127,7 +143,11 @@ Rectangle {
                                 Layout.fillWidth: true
                                 enabled: projectManager.currentCategoryId !== 1
                                 onClicked: {
+
+                                    focus = true
+
                                     projectManager.deleteCategory(projectManager.currentCategoryId)
+
                                 }
                             }
                         }
@@ -161,8 +181,14 @@ Rectangle {
                         propagateComposedEvents: true
                         
                         onClicked: (mouse) => {
+
+                        
+                            focus = true
+
                             parent.forceActiveFocus()
                             mouse.accepted = false
+
+                        
                         }
                         
                     }
@@ -194,7 +220,13 @@ Rectangle {
                             text: "Move To"
                             iconSource: "qrc:/icons/folder.svg"
                             enabled: selectedModIds.length > 0 || projectManager.currentFile.id > 0
-                            onClicked: moveToDialog.open()
+                            onClicked: {
+
+                                focus = true
+
+                                moveToDialog.open()
+
+                            }
                         }
                     }
                 }
@@ -222,8 +254,14 @@ Rectangle {
                         propagateComposedEvents: true
                         
                         onClicked: (mouse) => {
+
+                        
+                            focus = true
+
                             parent.forceActiveFocus()
                             mouse.accepted = false
+
+                        
                         }
                         
                     }
@@ -265,8 +303,12 @@ Rectangle {
                                     text: "Enable"
                                     iconSource: "qrc:/icons/enable.svg"
                                     onClicked: {
+
+                                        focus = true
+
                                         projectManager.bulkEnable(selectedModIds)
                                         selectedModIds = []
+
                                     }
                                 }
                                 
@@ -274,8 +316,12 @@ Rectangle {
                                     text: "Disable"
                                     iconSource: "qrc:/icons/disable.svg"
                                     onClicked: {
+
+                                        focus = true
+
                                         projectManager.bulkDisable(selectedModIds)
                                         selectedModIds = []
+
                                     }
                                 }
                                 
@@ -283,8 +329,12 @@ Rectangle {
                                     text: "Delete"
                                     iconSource: "qrc:/icons/delete.svg"
                                     onClicked: {
+
+                                        focus = true
+
                                         projectManager.bulkDelete(selectedModIds)
                                         selectedModIds = []
+
                                     }
                                 }
                             }
@@ -304,7 +354,13 @@ Rectangle {
                                     text: "Add"
                                     iconSource: "qrc:/icons/add.svg"
                                     Layout.fillWidth: true
-                                    onClicked: addFileDialog.open()
+                                    onClicked: {
+
+                                        focus = true
+
+                                        addFileDialog.open()
+
+                                    }
                                 }
                                 
                                 CustomButton {
@@ -313,7 +369,11 @@ Rectangle {
                                     Layout.fillWidth: true
                                     enabled: projectManager.currentFile.id > 0
                                     onClicked: {
+
+                                        focus = true
+
                                         projectManager.toggleFile(projectManager.currentFile.id)
+
                                     }
                                 }
                                 
@@ -323,7 +383,11 @@ Rectangle {
                                     Layout.fillWidth: true
                                     enabled: projectManager.currentFile.id > 0
                                     onClicked: {
+
+                                        focus = true
+
                                         projectManager.deleteFile(projectManager.currentFile.id)
+
                                     }
                                 }
                             }
@@ -401,7 +465,11 @@ Rectangle {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
+
+                focus = true
+
                 categoryPanelExpanded = !categoryPanelExpanded
+
             }
         }
         
@@ -436,7 +504,13 @@ Rectangle {
         
         MouseArea {
             anchors.fill: parent
-            onClicked: addCategoryDialog.close()
+            onClicked: {
+
+                focus = true
+
+                addCategoryDialog.close()
+
+            }
         }
         
         Rectangle {
@@ -448,8 +522,12 @@ Rectangle {
             
             MouseArea {
                 anchors.fill: parent
-                onClicked: {}
-            }
+                onClicked: {
+
+                    focus = true
+}
+
+                }
             
             ColumnLayout {
                 anchors.fill: parent
@@ -520,8 +598,12 @@ Rectangle {
                             cursorShape: categoryNameInput.text.trim() === "" ? Qt.ArrowCursor : Qt.PointingHandCursor
                             enabled: categoryNameInput.text.trim() !== ""
                             onClicked: {
+
+                                focus = true
+
                                 projectManager.createCategory(categoryNameInput.text, projectManager.currentCategoryId)
                                 addCategoryDialog.close()
+
                             }
                         }
                     }
@@ -550,7 +632,13 @@ Rectangle {
         
         MouseArea {
             anchors.fill: parent
-            onClicked: addFileDialog.close()
+            onClicked: {
+
+                focus = true
+
+                addFileDialog.close()
+
+            }
         }
         
         Rectangle {
@@ -562,8 +650,12 @@ Rectangle {
             
             MouseArea {
                 anchors.fill: parent
-                onClicked: {}
-            }
+                onClicked: {
+
+                    focus = true
+}
+
+                }
             
             ColumnLayout {
                 anchors.fill: parent
@@ -634,8 +726,12 @@ Rectangle {
                             cursorShape: fileNameInput.text.trim() === "" ? Qt.ArrowCursor : Qt.PointingHandCursor
                             enabled: fileNameInput.text.trim() !== ""
                             onClicked: {
+
+                                focus = true
+
                                 projectManager.createFile(fileNameInput.text, projectManager.currentCategoryId)
                                 addFileDialog.close()
+
                             }
                         }
                     }
@@ -662,7 +758,13 @@ Rectangle {
         
         MouseArea {
             anchors.fill: parent
-            onClicked: moveToDialog.close()
+            onClicked: {
+
+                focus = true
+
+                moveToDialog.close()
+
+            }
         }
         
         Rectangle {
@@ -674,8 +776,12 @@ Rectangle {
             
             MouseArea {
                 anchors.fill: parent
-                onClicked: {}
-            }
+                onClicked: {
+
+                    focus = true
+}
+
+                }
             
             ColumnLayout {
                 anchors.fill: parent
@@ -749,10 +855,14 @@ Rectangle {
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
+
+                                    focus = true
+
                                     if (selectedModIds.length > 0) {
                                         projectManager.moveFiles(selectedModIds, modelData.id)
                                         selectedModIds = []
-                                    } else if (projectManager.currentFile.id > 0) {
+
+                                } else if (projectManager.currentFile.id > 0) {
                                         projectManager.moveFiles([projectManager.currentFile.id], modelData.id)
                                     }
                                     moveToDialog.close()
@@ -782,7 +892,13 @@ Rectangle {
                         
                         CustomButton {
                             text: "Cancel"
-                            onClicked: moveToDialog.close()
+                            onClicked: {
+
+                                focus = true
+
+                                moveToDialog.close()
+
+                            }
                         }
                     }
                 }
