@@ -227,15 +227,44 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            focus: true
             
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            
+            // MouseArea to make file list area explicitly focusable
+            MouseArea {
+                anchors.fill: parent
+                z: -1
+                propagateComposedEvents: true
+                
+                function handleClick(mouse) {
+                    parent.forceActiveFocus()
+                    mouse.accepted = false
+                }
+                
+                onClicked: handleClick
+            }
             
             ListView {
                 id: fileListView
                 anchors.fill: parent
                 anchors.margins: 16
                 spacing: 8
+                
+                // MouseArea to catch focus when clicking in file list area
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                    propagateComposedEvents: true
+                    
+                    function handleClick(mouse) {
+                        fileListView.forceActiveFocus()
+                        mouse.accepted = false
+                    }
+                    
+                    onClicked: handleClick
+                }
                 
                 model: {
                     var filtered = []

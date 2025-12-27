@@ -6,15 +6,44 @@ import QtQuick.Effects
 ScrollView {
     id: root
     clip: true
+    focus: true
     
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
     ScrollBar.vertical.policy: ScrollBar.AsNeeded
+    
+    // MouseArea to make this area explicitly focusable
+    MouseArea {
+        anchors.fill: parent
+        z: -1
+        propagateComposedEvents: true
+        
+        function handleClick(mouse) {
+            root.forceActiveFocus()
+            mouse.accepted = false
+        }
+        
+        onClicked: handleClick
+    }
     
     ListView {
         id: categoryList
         anchors.fill: parent
         model: projectManager.categories
         spacing: 2
+        
+        // MouseArea to catch focus when clicking in category area
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            propagateComposedEvents: true
+            
+            function handleClick(mouse) {
+                categoryList.forceActiveFocus()
+                mouse.accepted = false
+            }
+            
+            onClicked: handleClick
+        }
         
         delegate: Rectangle {
             width: categoryList.width

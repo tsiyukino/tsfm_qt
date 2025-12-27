@@ -23,7 +23,7 @@ Rectangle {
         anchors.fill: parent
         z: -1000  // Far behind everything
         propagateComposedEvents: true  // CRITICAL: let all clicks pass through
-        onPressed: {
+        onClicked: (mouse) => {
             root.forceActiveFocus()  // Clear focus from any TextInput
             mouse.accepted = false  // Let click continue to children
         }
@@ -58,6 +58,16 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 56
                         color: "transparent"
+                        
+                        MouseArea {
+                            anchors.fill: parent
+                            z: -1
+                            propagateComposedEvents: true
+                            onClicked: (mouse) => {
+                                parent.forceActiveFocus()
+                                mouse.accepted = false
+                            }
+                        }
                         
                         Rectangle {
                             anchors.left: parent.left
@@ -145,6 +155,18 @@ Rectangle {
                     Layout.preferredHeight: 56
                     color: "transparent"
                     
+                    MouseArea {
+                        anchors.fill: parent
+                        z: -1
+                        propagateComposedEvents: true
+                        
+                        onClicked: (mouse) => {
+                            parent.forceActiveFocus()
+                            mouse.accepted = false
+                        }
+                        
+                    }
+                    
                     Rectangle {
                         anchors.left: parent.left
                         anchors.right: parent.right
@@ -193,6 +215,18 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 60
                     color: "transparent"
+                    
+                    MouseArea {
+                        anchors.fill: parent
+                        z: -1
+                        propagateComposedEvents: true
+                        
+                        onClicked: (mouse) => {
+                            parent.forceActiveFocus()
+                            mouse.accepted = false
+                        }
+                        
+                    }
                     
                     Rectangle {
                         anchors.left: parent.left

@@ -16,6 +16,19 @@ ColumnLayout {
         Layout.preferredHeight: 56
         color: "transparent"
         
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            propagateComposedEvents: true
+            
+            function handleClick(mouse) {
+                parent.forceActiveFocus()
+                mouse.accepted = false
+            }
+            
+            onClicked: handleClick
+        }
+        
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -41,9 +54,24 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
+        focus: true
         
         ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        
+        // MouseArea to make preview area explicitly focusable
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            propagateComposedEvents: true
+            
+            function handleClick(mouse) {
+                parent.forceActiveFocus()
+                mouse.accepted = false
+            }
+            
+            onClicked: handleClick
+        }
         
         ColumnLayout {
             width: parent.width
